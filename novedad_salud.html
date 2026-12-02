@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte de Novedades de Salud y Lesiones – Helse</title>
+<link rel="icon" type="image/png" href="logo-mark.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#1B3A6B;--azul-dark:#122A52;--azul-light:#E3EAF5;--azul-bg:#F0F4FA;--verde:#2E7D32;--gris:#546E7A;--text:#1A2C2B;--border:#B0C4DE;--rojo:#C62828;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--azul-bg);color:var(--text);min-height:100vh;padding:28px 14px 70px;line-height:1.5;}
+.wrapper{max-width:800px;margin:0 auto;}
+.header{background:var(--azul);border-radius:20px 20px 0 0;padding:26px 32px 24px;color:#fff;position:relative;overflow:hidden;}
+.header::after{content:'';position:absolute;top:-60px;right:-60px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.06);}
+.header img{height:46px;background:#fff;border-radius:10px;padding:6px 12px;display:block;position:relative;}
+.header-tag{font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;opacity:.75;margin:14px 0 6px;font-weight:600;}
+.header h1{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;position:relative;line-height:1.2;}
+.header h1 span{display:block;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:300;opacity:.9;margin-top:5px;}
+.card{background:#fff;border-radius:0 0 20px 20px;padding:30px 32px 34px;box-shadow:0 4px 24px rgba(27,58,107,.10);}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--azul);margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--azul-light);}
+.section-label:first-child{margin-top:0;}
+.campo{margin-bottom:12px;}
+.campo-label{display:block;font-size:12px;font-weight:600;color:var(--azul-dark);margin-bottom:4px;}
+.req{color:var(--rojo);}
+.opcional{font-weight:400;color:var(--gris);font-size:11px;}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;background:#fff;}
+input:focus,select:focus,textarea:focus{border-color:var(--azul);}
+textarea{resize:vertical;min-height:70px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;}
+.opcion{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#334155;margin:3px 0;cursor:pointer;}
+.opcion input{margin-top:2px;width:14px;height:14px;flex:0 0 auto;}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#334155;margin:12px 0 4px;}
+.check input{margin-top:2px;width:16px;height:16px;flex:0 0 auto;}
+.firma-box{border:1.5px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;}
+.firma-box canvas{display:block;width:100%;height:150px;cursor:crosshair;touch-action:none;}
+.btn{border:none;border-radius:9px;padding:10px 16px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;}
+.btn-azul{background:var(--azul);color:#fff;}
+.btn-gris{background:#fff;color:var(--azul);border:1.5px solid var(--border);}
+.btn-verde{background:var(--verde);color:#fff;}
+.btn-submit{width:100%;background:var(--azul);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed;}
+.error-msg{display:none;font-size:11px;color:var(--rojo);margin-top:3px;}
+.campo.invalid input,.campo.invalid select,.campo.invalid textarea{border-color:var(--rojo);}
+.campo.invalid .firma-box{border-color:var(--rojo);}
+.nota{font-size:11px;color:var(--gris);background:#F7F9FC;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.5;}
+.nota-pie{font-size:11px;color:var(--gris);text-align:center;margin-top:12px;}
+.success-msg{display:none;text-align:center;padding:16px 0;}
+.success-msg .icon{font-size:44px;margin-bottom:10px;}
+.success-msg h3{font-size:18px;color:var(--verde);margin-bottom:6px;}
+.success-msg p{font-size:13px;color:var(--gris);}
+.success-msg .btn{margin-top:16px;}
+@media(max-width:600px){.header,.card{padding-left:20px;padding-right:20px;}.grid2,.grid3,.opciones{grid-template-columns:1fr;}.header h1{font-size:21px;}}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <img src="logo.png" alt="Helse" onerror="this.style.display='none'">
+    <div class="header-tag">Grupo Helse SAS · SG-SST</div>
+    <h1>Reporte de Novedades de Salud y Lesiones<span>Formato de reporte · Uso confidencial</span></h1>
+  </div>
+
+  <div class="card">
+    <form id="form" novalidate>
+
+      <div class="section-label">1. Datos del Colaborador</div>
+      <div class="grid2">
+        <div class="campo" id="cNombre">
+          <label class="campo-label" for="nombre">Nombre completo <span class="req">*</span></label>
+          <input type="text" id="nombre" placeholder="Nombre y apellidos">
+          <div class="error-msg">Obligatorio.</div>
+        </div>
+        <div class="campo" id="cCedula">
+          <label class="campo-label" for="cedula">Documento <span class="opcional">(opcional)</span></label>
+          <input type="text" id="cedula" placeholder="C.C. No.">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="campo" id="cCargo">
+          <label class="campo-label" for="cargo">Cargo <span class="req">*</span></label>
+          <input type="text" id="cargo" placeholder="Cargo">
+          <div class="error-msg">Obligatorio.</div>
+        </div>
+        <div class="campo" id="cArea">
+          <label class="campo-label" for="area">Área <span class="req">*</span></label>
+          <input type="text" id="area" placeholder="Área">
+          <div class="error-msg">Obligatorio.</div>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="campo" id="cFecha">
+          <label class="campo-label" for="fechaReporte">Fecha del reporte <span class="req">*</span></label>
+          <input type="date" id="fechaReporte">
+          <div class="error-msg">Obligatorio.</div>
+        </div>
+        <div class="campo" id="cHora">
+          <label class="campo-label" for="horaReporte">Hora <span class="req">*</span></label>
+          <input type="time" id="horaReporte">
+          <div class="error-msg">Obligatorio.</div>
+        </div>
+        <div class="campo" id="cRecibe">
+          <label class="campo-label" for="recibe">Responsable que recibe <span class="req">*</span></label>
+          <input type="text" id="recibe" placeholder="Nombre">
+          <div class="error-msg">Obligatorio.</div>
+        </div>
+      </div>
+
+      <div class="section-label">2. Tipo de Novedad</div>
+      <p style="font-size:12px;color:var(--gris);margin-bottom:8px;">Marque la situación que corresponda.</p>
+      <div class="opciones" id="tipos">
+        <label class="opcion"><input type="checkbox" class="tipo" value="Herida o cortadura"> Herida o cortadura</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Quemadura"> Quemadura</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Lesión en manos o brazos"> Lesión en manos o brazos</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Lesión en otra parte del cuerpo"> Lesión en otra parte del cuerpo</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Fiebre o malestar general"> Fiebre o malestar general</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Diarrea o vómito"> Diarrea o vómito</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Síntomas respiratorios o enfermedad infectocontagiosa"> Síntomas respiratorios o enfermedad infectocontagiosa</label>
+        <label class="opcion"><input type="checkbox" class="tipo" value="Infección o lesión en la piel"> Infección o lesión en la piel</label>
+      </div>
+      <div class="campo" style="margin-top:8px;">
+        <label class="campo-label" for="otroTipo">Otro <span class="opcional">(especifique)</span></label>
+        <input type="text" id="otroTipo" placeholder="Otra situación">
+      </div>
+      <div class="error-msg" id="tipoError" style="margin-top:4px;">Marque al menos un tipo de novedad.</div>
+
+      <div class="section-label">3. Descripción de la Novedad</div>
+      <div class="grid2">
+        <div class="campo">
+          <label class="campo-label" for="fechaOcurrencia">Fecha en que ocurrió o inició</label>
+          <input type="date" id="fechaOcurrencia">
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="parteCuerpo">Parte del cuerpo afectada <span class="opcional">(si aplica)</span></label>
+          <input type="text" id="parteCuerpo" placeholder="Ej. mano derecha">
+        </div>
+      </div>
+      <div class="campo" id="cDescripcion">
+        <label class="campo-label" for="descripcion">Descripción de los síntomas, lesión o situación reportada <span class="req">*</span></label>
+        <textarea id="descripcion" placeholder="Describa qué pasó y cómo se manifestó"></textarea>
+        <div class="error-msg">Obligatorio.</div>
+      </div>
+      <div class="grid2">
+        <div class="campo">
+          <label class="campo-label" for="afecta">¿Afecta o puede afectar la manipulación de productos?</label>
+          <select id="afecta">
+            <option value="">Seleccione…</option>
+            <option>Sí</option><option>No</option><option>Por determinar</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="contacto">¿Tuvo contacto con productos, empaques o superficies?</label>
+          <select id="contacto">
+            <option value="">Seleccione…</option>
+            <option>Sí</option><option>No</option><option>No aplica</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo">
+        <label class="campo-label" for="actividad">Descripción de la actividad que realizaba</label>
+        <textarea id="actividad" placeholder="Actividad en el momento de la novedad"></textarea>
+      </div>
+
+      <div class="section-label">4. Acciones Inmediatas Adoptadas</div>
+      <div class="opciones" id="acciones">
+        <label class="opcion"><input type="checkbox" class="accion" value="Se suspendió temporalmente la actividad de manipulación"> Se suspendió temporalmente la actividad</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="Se realizó atención inicial de la lesión"> Atención inicial de la lesión</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="Se remitió al servicio médico o IPS"> Remisión al servicio médico o IPS</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="Se realizó limpieza y protección de la herida"> Limpieza y protección de la herida</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="Se asignaron actividades temporales sin manipulación"> Actividades temporales sin manipulación</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="Se identificaron y aislaron productos potencialmente contaminados"> Aislamiento de productos</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="Se realizó limpieza y desinfección del área"> Limpieza y desinfección del área</label>
+        <label class="opcion"><input type="checkbox" class="accion" value="No fue necesario adoptar medidas adicionales"> No fue necesario adoptar medidas</label>
+      </div>
+      <div class="campo" style="margin-top:8px;">
+        <label class="campo-label" for="otraAccion">Otra acción <span class="opcional">(especifique)</span></label>
+        <input type="text" id="otraAccion" placeholder="Otra acción adoptada">
+      </div>
+
+      <div class="section-label">5. Evaluación y Seguimiento</div>
+      <div class="grid2">
+        <div class="campo">
+          <label class="campo-label" for="valoracion">¿Se requiere valoración médica?</label>
+          <select id="valoracion"><option value="">Seleccione…</option><option>Sí</option><option>No</option><option>Pendiente de determinar</option></select>
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="restriccion">¿Se requiere restricción o reubicación temporal?</label>
+          <select id="restriccion"><option value="">Seleccione…</option><option>Sí</option><option>No</option><option>Pendiente de valoración</option></select>
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="productos">¿Se identificaron productos potencialmente afectados?</label>
+          <select id="productos"><option value="">Seleccione…</option><option>Sí</option><option>No</option><option>No aplica</option></select>
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="seguimiento">¿Se realizó seguimiento a la novedad?</label>
+          <select id="seguimiento"><option value="">Seleccione…</option><option>Sí</option><option>No</option></select>
+        </div>
+      </div>
+      <div class="campo" style="max-width:240px;">
+        <label class="campo-label" for="fechaSeguimiento">Fecha de seguimiento</label>
+        <input type="date" id="fechaSeguimiento">
+      </div>
+
+      <div class="section-label">6. Autorización para Retorno</div>
+      <div class="campo">
+        <select id="retorno">
+          <option value="">Seleccione…</option>
+          <option>Puede retornar a actividades de manipulación</option>
+          <option>Puede retornar con medidas de protección o restricciones</option>
+          <option>Debe continuar temporalmente en actividades sin manipulación</option>
+          <option>Pendiente de valoración o concepto correspondiente</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <div class="campo">
+          <label class="campo-label" for="fechaVerificacion">Fecha de verificación</label>
+          <input type="date" id="fechaVerificacion">
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="responsableVerificacion">Responsable de la verificación</label>
+          <input type="text" id="responsableVerificacion" placeholder="Nombre">
+        </div>
+      </div>
+
+      <div class="section-label">7. Responsables</div>
+      <div class="grid2">
+        <div class="campo">
+          <label class="campo-label" for="respBodega">Responsable de bodega <span class="opcional">(nombre)</span></label>
+          <input type="text" id="respBodega" placeholder="Nombre">
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="respSst">Responsable SG-SST / RR.HH. <span class="opcional">(nombre)</span></label>
+          <input type="text" id="respSst" placeholder="Nombre">
+        </div>
+      </div>
+
+      <div class="section-label">8. Observaciones Adicionales</div>
+      <div class="campo">
+        <textarea id="observaciones" placeholder="Observaciones adicionales"></textarea>
+      </div>
+
+      <div class="section-label">Firma del Colaborador</div>
+      <div class="campo" id="cFirma">
+        <div id="fr1">
+          <button type="button" class="btn btn-gris" style="width:100%;" onclick="mostrarFirma()">✍️ Toque aquí para firmar</button>
+        </div>
+        <div id="fr2" style="display:none;">
+          <p style="font-size:12px;color:var(--gris);margin-bottom:8px;">Firme en el recuadro blanco de abajo</p>
+          <div class="firma-box" id="fwFirma"><canvas id="canvasFirma"></canvas></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-azul" onclick="guardarFirma()">✅ Guardar firma</button>
+            <button type="button" class="btn btn-gris" onclick="limpiarFirmaCanvas()">🔄 Limpiar</button>
+          </div>
+        </div>
+        <div id="fr3" style="display:none;">
+          <p style="font-size:12px;color:var(--verde);font-weight:600;margin-bottom:8px;">✅ Firma guardada</p>
+          <img id="previewFirma" style="width:100%;max-height:100px;object-fit:contain;background:#fff;border:1px solid var(--border);border-radius:8px;" alt="Firma">
+          <button type="button" class="btn btn-gris" style="margin-top:10px;" onclick="volverFirmar()">🔄 Volver a firmar</button>
+        </div>
+        <div class="error-msg">La firma es obligatoria.</div>
+      </div>
+
+      <div class="campo" id="cAcepta">
+        <label class="check"><input type="checkbox" id="acepta"> Declaro que la información reportada es veraz y autorizo su tratamiento conforme a la Ley 1581 de 2012.</label>
+        <div class="error-msg">Debe aceptar para continuar.</div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnSubmit">Enviar reporte firmado</button>
+
+      <div class="nota">Este formato se diligencia cuando se presente una novedad de salud o lesión que pueda afectar la seguridad del colaborador o la inocuidad de los productos. No registre diagnósticos médicos detallados ni anexe historias clínicas.</div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="icon">✅</div>
+        <h3>¡Reporte enviado!</h3>
+        <p>El reporte quedó registrado y firmado.<br>Puede descargar el PDF.</p>
+        <button type="button" class="btn btn-verde" onclick="descargarMiPDF()">⬇️ Descargar PDF</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="novedad_pdf.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAFwEKomENQ5RVni56o2N-7aZBTi1k-yk0",
+  authDomain: "helse-entregas.firebaseapp.com",
+  projectId: "helse-entregas",
+  storageBucket: "helse-entregas.firebasestorage.app",
+  messagingSenderId: "1086193469864",
+  appId: "1:1086193469864:web:6fa63ca72fc70d8e0ff59d"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const linkToken = new URLSearchParams(window.location.search).get('t') || '';
+const txt = id => document.getElementById(id).value.trim();
+
+let firmaHecha = false, firmaGuardada = false, canvas, ctx, draw = false;
+
+function mostrarFirma(){
+  document.getElementById('fr1').style.display = 'none';
+  document.getElementById('fr2').style.display = 'block';
+  initCanvas();
+}
+
+function initCanvas(){
+  const wrap = document.getElementById('fwFirma');
+  canvas = document.getElementById('canvasFirma');
+  const w = wrap.clientWidth || 500;
+  canvas.width = w; canvas.height = 150;
+  canvas.style.width = w + 'px'; canvas.style.height = '150px';
+  ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, 150);
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  firmaHecha = false; draw = false;
+  const xy = e => {
+    const r = canvas.getBoundingClientRect();
+    const s = e.touches ? e.touches[0] : e;
+    return { x: s.clientX - r.left, y: s.clientY - r.top };
+  };
+  canvas.onmousedown = e => { draw = true; const p = xy(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  canvas.onmousemove = e => { if(!draw) return; const p = xy(e); ctx.lineTo(p.x, p.y); ctx.stroke(); firmaHecha = true; };
+  canvas.onmouseup = canvas.onmouseleave = () => draw = false;
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); draw = true; const p = xy(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive:false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if(!draw) return; const p = xy(e); ctx.lineTo(p.x, p.y); ctx.stroke(); firmaHecha = true; }, { passive:false });
+  canvas.addEventListener('touchend', () => draw = false);
+}
+
+function limpiarFirmaCanvas(){
+  if(!ctx) return;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  firmaHecha = false;
+}
+
+function guardarFirma(){
+  if(!firmaHecha){ alert('Por favor firme antes de guardar.'); return; }
+  document.getElementById('previewFirma').src = canvas.toDataURL('image/png');
+  document.getElementById('fr2').style.display = 'none';
+  document.getElementById('fr3').style.display = 'block';
+  firmaGuardada = true;
+  document.getElementById('cFirma').classList.remove('invalid');
+}
+
+function volverFirmar(){
+  firmaGuardada = false;
+  document.getElementById('fr3').style.display = 'none';
+  document.getElementById('fr1').style.display = 'block';
+}
+
+let ultimoReporte = null;
+
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  document.querySelectorAll('.campo').forEach(c => c.classList.remove('invalid'));
+  document.getElementById('tipoError').style.display = 'none';
+  document.getElementById('acepta').closest('.campo').classList.remove('invalid');
+
+  let ok = true;
+  if(!txt('nombre')){ document.getElementById('cNombre').classList.add('invalid'); ok = false; }
+  if(!txt('cargo')){ document.getElementById('cCargo').classList.add('invalid'); ok = false; }
+  if(!txt('area')){ document.getElementById('cArea').classList.add('invalid'); ok = false; }
+  if(!txt('fechaReporte')){ document.getElementById('cFecha').classList.add('invalid'); ok = false; }
+  if(!txt('horaReporte')){ document.getElementById('cHora').classList.add('invalid'); ok = false; }
+  if(!txt('recibe')){ document.getElementById('cRecibe').classList.add('invalid'); ok = false; }
+  if(!txt('descripcion')){ document.getElementById('cDescripcion').classList.add('invalid'); ok = false; }
+  if(!firmaGuardada){ document.getElementById('cFirma').classList.add('invalid'); ok = false; }
+  if(!document.getElementById('acepta').checked){ document.getElementById('cAcepta').classList.add('invalid'); ok = false; }
+
+  const tipos = [...document.querySelectorAll('.tipo:checked')].map(x => x.value);
+  if(txt('otroTipo')) tipos.push('Otro: ' + txt('otroTipo'));
+  if(!tipos.length){ document.getElementById('tipoError').style.display = 'block'; ok = false; }
+
+  if(!ok){ document.querySelector('.campo.invalid')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+
+  const acciones = [...document.querySelectorAll('.accion:checked')].map(x => x.value);
+  if(txt('otraAccion')) acciones.push('Otra: ' + txt('otraAccion'));
+
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+
+  try{
+    const data = {
+      tipo_registro: 'novedad_salud',
+      fecha: firebase.firestore.FieldValue.serverTimestamp(),
+      nombre: txt('nombre'),
+      cedula: txt('cedula'),
+      cargo: txt('cargo'),
+      area: txt('area'),
+      fecha_reporte: txt('fechaReporte'),
+      hora_reporte: txt('horaReporte'),
+      responsable_recibe: txt('recibe'),
+      tipos: tipos,
+      fecha_ocurrencia: txt('fechaOcurrencia'),
+      parte_cuerpo: txt('parteCuerpo'),
+      descripcion: txt('descripcion'),
+      afecta_manipulacion: document.getElementById('afecta').value,
+      contacto_productos: document.getElementById('contacto').value,
+      actividad: txt('actividad'),
+      acciones: acciones,
+      requiere_valoracion: document.getElementById('valoracion').value,
+      requiere_restriccion: document.getElementById('restriccion').value,
+      productos_afectados: document.getElementById('productos').value,
+      seguimiento: document.getElementById('seguimiento').value,
+      fecha_seguimiento: txt('fechaSeguimiento'),
+      retorno: document.getElementById('retorno').value,
+      fecha_verificacion: txt('fechaVerificacion'),
+      responsable_verificacion: txt('responsableVerificacion'),
+      resp_bodega: txt('respBodega'),
+      resp_sst: txt('respSst'),
+      observaciones: txt('observaciones'),
+      firma_imagen: document.getElementById('previewFirma').src,
+      token: linkToken,
+    };
+    const ref = await db.collection('registros_entrega_efectiva').add(data);
+    ultimoReporte = Object.assign({ id: ref.id, fecha: new Date() }, data);
+    btn.style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+    document.getElementById('successMsg').scrollIntoView({ behavior:'smooth', block:'center' });
+  }catch(err){
+    btn.disabled = false; btn.textContent = 'Enviar reporte firmado';
+    alert('Error al enviar: ' + err.message);
+  }
+});
+
+function descargarMiPDF(){
+  if(ultimoReporte && window.NovedadPDF) window.NovedadPDF.descargar(ultimoReporte);
+}
+</script>
+</body>
+</html>

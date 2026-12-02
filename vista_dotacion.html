@@ -12,6 +12,7 @@
 <script src="actas_pdf.js"></script>
 <script src="registro_colaborador_pdf.js"></script>
 <script src="declaracion_pdf.js"></script>
+<script src="novedad_pdf.js"></script>
 <style>
 :root{--azul:#1B3A6B;--azul-dark:#122a52;--azul-light:#E3EAF5;--azul-bg:#F0F4FA;--verde:#2E7D32;--verde-light:#E8F5E9;--naranja:#BF360C;--naranja-light:#FBE9E7;--rojo:#C62828;--gris:#546E7A;--gris-light:#ECEFF1;--text:#1A2C2B;--border:#B0C4DE;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -171,6 +172,7 @@ thead.col{background:var(--azul);}
     <div class="tab her"       onclick="cambiarTab('herramientas',this)">🔧 Herramientas</div>
     <div class="tab col"       onclick="cambiarTab('colaboradores',this)">🧑‍💼 Colaboradores</div>
   <div class="tab col"       onclick="cambiarTab('documentos',this)">📄 Documentos</div>
+  <div class="tab col"       onclick="cambiarTab('novedades',this)">🩺 Novedades</div>
   </div>
 
   <!-- TAB DOTACIÓN -->
@@ -261,6 +263,27 @@ thead.col{background:var(--azul);}
   </div>
 </div>
 
+<!-- TAB NOVEDADES -->
+<div class="tab-content" id="tc-novedades">
+  <div class="stats">
+    <div class="stat-card col"><div class="stat-num col" id="novTotal">—</div><div class="stat-label">Total reportes</div></div>
+    <div class="stat-card col"><div class="stat-num col" id="novHoy">—</div><div class="stat-label">Hoy</div></div>
+    <div class="stat-card col"><div class="stat-num col" id="novMes">—</div><div class="stat-label">Este mes</div></div>
+  </div>
+  <div class="toolbar">
+    <input type="text" class="search-box" id="buscadorNov" placeholder="🔍 Buscar por nombre, documento, cargo, área…">
+    <button class="btn-top" id="btnCSVNov" onclick="exportarCSVNov()">⬇️ Descargar Excel (novedades)</button>
+  </div>
+  <div class="table-wrap">
+    <div class="loading" id="loadNov"><div class="spinner"></div>Cargando…</div>
+    <table id="tablaNov" style="display:none;">
+      <thead class="col"><tr><th>#</th><th>Fecha reporte</th><th>Nombre</th><th>Documento</th><th>Cargo</th><th>Área</th><th>Tipo</th><th>PDF</th></tr></thead>
+      <tbody id="tbodyNov"></tbody>
+    </table>
+    <div class="empty" id="emptyNov" style="display:none;">No hay reportes de novedades.</div>
+  </div>
+</div>
+
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)cerrarModal()">
   <div class="modal">
@@ -296,7 +319,7 @@ function limpiarDato(v){
   return v;
 }
 
-let dotacion=[], herramientas=[], colaboradores=[], declaraciones=[], rolActual=null;
+let dotacion=[], herramientas=[], colaboradores=[], declaraciones=[], novedades=[], rolActual=null;
 
 // AUTH
 auth.onAuthStateChanged(async user=>{
@@ -396,6 +419,67 @@ function exportarCSVDocs(){
   a.click();
 }
 
+
+// ── NOVEDADES ──
+function renderNovedades(lista){
+  const tbody=document.getElementById('tbodyNov');
+  const tabla=document.getElementById('tablaNov');
+  const empty=document.getElementById('emptyNov');
+  tbody.innerHTML='';
+  if(!lista.length){ tabla.style.display='none'; empty.style.display='block'; return; }
+  tabla.style.display='table'; empty.style.display='none';
+  lista.forEach((r,i)=>{
+    const tipos=Array.isArray(r.tipos)?r.tipos.join(', '):'—';
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td style="color:var(--gris);font-size:11px;">'+(i+1)+'</td>'+
+      '<td style="white-space:nowrap;font-size:11px;color:var(--gris);">'+formatFecha(r.fecha)+'</td>'+
+      '<td class="nombre">'+(r.nombre||'—')+'</td>'+
+      '<td>'+(r.cedula||'—')+'</td>'+
+      '<td>'+(r.cargo||'—')+'</td>'+
+      '<td>'+(r.area||'—')+'</td>'+
+      '<td style="max-width:220px;font-size:11px;">'+tipos+'</td>'+
+      '<td><button class="btn-pdf col" onclick="descargarNovedad(\''+r.id+'\',this)">📄 PDF</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function descargarNovedad(id,btn){
+  const r=novedades.find(x=>x.id===id);
+  if(!r) return alert('No se encontró el reporte.');
+  if(!window.NovedadPDF) return alert('No se cargó el generador de PDF.');
+  const t=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='Generando…'; }
+  setTimeout(()=>{
+    try{ window.NovedadPDF.descargar(r); }
+    catch(e){ alert('Error al generar el PDF: '+e.message); }
+    finally{ if(btn){ btn.disabled=false; btn.textContent=t; } }
+  },100);
+}
+
+document.getElementById('buscadorNov').addEventListener('input',function(){
+  const q=this.value.toLowerCase();
+  renderNovedades(novedades.filter(r=>
+    (r.nombre||'').toLowerCase().includes(q) ||
+    (r.cedula||'').toLowerCase().includes(q) ||
+    (r.cargo||'').toLowerCase().includes(q) ||
+    (r.area||'').toLowerCase().includes(q)
+  ));
+});
+
+function exportarCSVNov(){
+  if(!novedades.length) return alert('No hay reportes para exportar.');
+  const SEP=';';
+  const cols=['fecha','nombre','cedula','cargo','area','tipos','descripcion','afecta_manipulacion','contacto_productos','acciones','requiere_valoracion','requiere_restriccion','retorno'];
+  const cab=['Fecha','Nombre','Documento','Cargo','Área','Tipo','Descripción','Afecta manipulación','Contacto productos','Acciones','Valoración','Restricción','Retorno'];
+  const celda=v=>{let x=String(v==null?'':v);if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
+  const rows=novedades.map(r=>cols.map(c=>celda(c==='fecha'?formatFecha(r.fecha):(Array.isArray(r[c])?r[c].join(' | '):r[c]))).join(SEP));
+  const blob=new Blob(['\ufeff'+[cab.map(celda).join(SEP),...rows].join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Novedades_Salud_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
 function formatFecha(ts){
   if(!ts)return'—';
   const d=ts.toDate?ts.toDate():new Date(ts);
@@ -435,6 +519,12 @@ async function cargarDatos(){
     renderDocs(declaraciones);
     stats(declaraciones,'docHoy','docSemana','docTotal');
     document.getElementById('loadDoc').style.display='none';
+
+    const snapNov=await db.collection('registros_entrega_efectiva').where('tipo_registro','==','novedad_salud').get();
+    novedades=snapNov.docs.map(d=>limpiarDato({id:d.id,...d.data()})).sort((a,b)=>((b.fecha?.toDate?.()?.getTime()||0)-(a.fecha?.toDate?.()?.getTime()||0)));
+    renderNovedades(novedades);
+    stats(novedades,'novHoy','novMes','novTotal');
+    document.getElementById('loadNov').style.display='none';
   }catch(e){ console.error(e); }
 }
 
