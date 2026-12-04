@@ -13,6 +13,7 @@
 <script src="registro_colaborador_pdf.js"></script>
 <script src="declaracion_pdf.js"></script>
 <script src="novedad_pdf.js"></script>
+<script src="evaluacion_proveedor_pdf.js"></script>
 <style>
 :root{--azul:#1B3A6B;--azul-dark:#122a52;--azul-light:#E3EAF5;--azul-bg:#F0F4FA;--verde:#2E7D32;--verde-light:#E8F5E9;--naranja:#BF360C;--naranja-light:#FBE9E7;--rojo:#C62828;--gris:#546E7A;--gris-light:#ECEFF1;--text:#1A2C2B;--border:#B0C4DE;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -176,6 +177,7 @@ thead.col{background:var(--azul);}
     <div class="tab col"       onclick="cambiarTab('colaboradores',this)">🧑‍💼 Colaboradores</div>
   <div class="tab col"       onclick="cambiarTab('documentos',this)">📄 Documentos</div>
   <div class="tab col"       onclick="cambiarTab('novedades',this)">🩺 Novedades</div>
+  <div class="tab col"       onclick="cambiarTab('proveedores',this)">🧾 Proveedores</div>
   </div>
 
   <!-- TAB DOTACIÓN -->
@@ -287,6 +289,27 @@ thead.col{background:var(--azul);}
   </div>
 </div>
 
+<!-- TAB PROVEEDORES -->
+<div class="tab-content" id="tc-proveedores">
+  <div class="stats">
+    <div class="stat-card col"><div class="stat-num col" id="evaTotal">—</div><div class="stat-label">Total evaluaciones</div></div>
+    <div class="stat-card col"><div class="stat-num col" id="evaHoy">—</div><div class="stat-label">Hoy</div></div>
+    <div class="stat-card col"><div class="stat-num col" id="evaProm">—</div><div class="stat-label">Promedio general</div></div>
+  </div>
+  <div class="toolbar">
+    <input type="text" class="search-box" id="buscadorEva" placeholder="🔍 Buscar por proveedor, NIT, lugar…">
+    <button class="btn-top" id="btnCSVEva" onclick="exportarCSVEva()">⬇️ Descargar Excel (evaluaciones)</button>
+  </div>
+  <div class="table-wrap">
+    <div class="loading" id="loadEva"><div class="spinner"></div>Cargando…</div>
+    <table id="tablaEva" style="display:none;">
+      <thead class="col"><tr><th>#</th><th>Fecha</th><th>Proveedor</th><th>NIT</th><th>Lugar</th><th>Promedio</th><th>Calificación</th><th>PDF</th></tr></thead>
+      <tbody id="tbodyEva"></tbody>
+    </table>
+    <div class="empty" id="emptyEva" style="display:none;">No hay evaluaciones de proveedores.</div>
+  </div>
+</div>
+
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)cerrarModal()">
   <div class="modal">
@@ -322,7 +345,7 @@ function limpiarDato(v){
   return v;
 }
 
-let dotacion=[], herramientas=[], colaboradores=[], declaraciones=[], novedades=[], rolActual=null;
+let dotacion=[], herramientas=[], colaboradores=[], declaraciones=[], novedades=[], evaluaciones=[], rolActual=null;
 
 // AUTH
 auth.onAuthStateChanged(async user=>{
@@ -493,7 +516,8 @@ const LINKS_FIRMA = {
   colaboradores: 'https://helseador.github.io/registro-helse/registro_colaborador.html',
   documentos: 'https://helseador.github.io/registro-helse/declaracion_traslado.html',
   capacitaciones: 'https://helseador.github.io/registro-helse/capacitacion_seguridad.html',
-  novedades: 'https://helseador.github.io/registro-helse/novedad_salud.html'
+  novedades: 'https://helseador.github.io/registro-helse/novedad_salud.html',
+  proveedores: 'https://helseador.github.io/registro-helse/evaluacion_proveedor.html'
 };
 function copiarLinkFirma(tab, btn){
   const url = LINKS_FIRMA[tab]; if(!url) return;
@@ -517,6 +541,75 @@ function instalarBotonesLink(){
   });
 }
 instalarBotonesLink();
+
+
+// ── EVALUACIÓN DE PROVEEDORES ──
+function renderEvaluaciones(lista){
+  const tbody=document.getElementById('tbodyEva');
+  const tabla=document.getElementById('tablaEva');
+  const empty=document.getElementById('emptyEva');
+  tbody.innerHTML='';
+  if(!lista.length){ tabla.style.display='none'; empty.style.display='block'; return; }
+  tabla.style.display='table'; empty.style.display='none';
+  lista.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td style="color:var(--gris);font-size:11px;">'+(i+1)+'</td>'+
+      '<td style="white-space:nowrap;font-size:11px;color:var(--gris);">'+formatFecha(r.fecha)+'</td>'+
+      '<td class="nombre">'+(r.proveedor||'—')+'</td>'+
+      '<td>'+(r.nit||'—')+'</td>'+
+      '<td>'+(r.lugar||'—')+'</td>'+
+      '<td style="text-align:center;font-weight:700;">'+(r.promedio!=null?String(r.promedio).replace('.',','):'—')+'</td>'+
+      '<td>'+(r.calificacion||'—')+'</td>'+
+      '<td><button class="btn-pdf col" onclick="descargarEvaluacion(\''+r.id+'\',this)">📄 PDF</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function statsEvaluaciones(lista){
+  const ahora=new Date(), hoy=ahora.toDateString();
+  document.getElementById('evaTotal').textContent=lista.length;
+  document.getElementById('evaHoy').textContent=lista.filter(r=>{
+    const d=r.fecha&&r.fecha.toDate?r.fecha.toDate():null; return d&&d.toDateString()===hoy;
+  }).length;
+  const vals=lista.map(r=>Number(r.promedio)).filter(v=>!isNaN(v));
+  document.getElementById('evaProm').textContent=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2).replace('.',','):'—';
+}
+
+function descargarEvaluacion(id,btn){
+  const r=evaluaciones.find(x=>x.id===id);
+  if(!r) return alert('No se encontró la evaluación.');
+  if(!window.EvaluacionPDF) return alert('No se cargó el generador de PDF.');
+  const t=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='Generando…'; }
+  setTimeout(()=>{
+    try{ window.EvaluacionPDF.descargar(r); }
+    catch(e){ alert('Error al generar el PDF: '+e.message); }
+    finally{ if(btn){ btn.disabled=false; btn.textContent=t; } }
+  },100);
+}
+
+document.getElementById('buscadorEva').addEventListener('input',function(){
+  const q=this.value.toLowerCase();
+  renderEvaluaciones(evaluaciones.filter(r=>
+    (r.proveedor||'').toLowerCase().includes(q) ||
+    (r.nit||'').toLowerCase().includes(q) ||
+    (r.lugar||'').toLowerCase().includes(q)
+  ));
+});
+
+function exportarCSVEva(){
+  if(!evaluaciones.length) return alert('No hay evaluaciones para exportar.');
+  const SEP=';';
+  const cols=['fecha','proveedor','nit','lugar','fecha_evaluacion','tipo_contrato','promedio','calificacion','observaciones','elaboro','reviso','aprobo'];
+  const cab=['Fecha','Proveedor','NIT','Lugar','Fecha evaluación','Tipo contrato','Promedio','Calificación','Observaciones','Elaboró','Revisó','Aprobó'];
+  const celda=v=>{let x=String(v==null?'':v);if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
+  const rows=evaluaciones.map(r=>cols.map(c=>celda(c==='fecha'?formatFecha(r.fecha):r[c])).join(SEP));
+  const blob=new Blob(['\ufeff'+[cab.map(celda).join(SEP),...rows].join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Evaluaciones_Proveedores_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
 
 function formatFecha(ts){
   if(!ts)return'—';
@@ -563,6 +656,12 @@ async function cargarDatos(){
     renderNovedades(novedades);
     stats(novedades,'novHoy','novMes','novTotal');
     document.getElementById('loadNov').style.display='none';
+
+    const snapEva=await db.collection('registros_entrega_efectiva').where('tipo_registro','==','evaluacion_proveedor').get();
+    evaluaciones=snapEva.docs.map(d=>limpiarDato({id:d.id,...d.data()})).sort((a,b)=>((b.fecha?.toDate?.()?.getTime()||0)-(a.fecha?.toDate?.()?.getTime()||0)));
+    renderEvaluaciones(evaluaciones);
+    statsEvaluaciones(evaluaciones);
+    document.getElementById('loadEva').style.display='none';
   }catch(e){ console.error(e); }
 }
 
